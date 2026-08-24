@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Assinatura de e-mail — CANJA</title>
+    <title>CANJA — Gerador de assinatura</title>
     <style>
       :root {
         color-scheme: light;
         font-family: Arial, Helvetica, sans-serif;
-        background: #f4f4f4;
-        color: #171717;
+        background: #f5f5f5;
+        color: #1f1f1f;
       }
 
       * {
@@ -18,201 +18,349 @@
 
       body {
         margin: 0;
-        padding: 32px 20px;
+        padding: 40px 20px 64px;
       }
 
       main {
-        width: min(100%, 1120px);
+        width: min(100%, 920px);
         margin: 0 auto;
       }
 
-      .controls {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: end;
-        gap: 12px;
-        margin-bottom: 18px;
+      h1 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        line-height: 1.15;
+      }
+
+      .intro {
+        max-width: 700px;
+        margin: 0 0 28px;
+        color: #656565;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .form-card,
+      .variant-card {
+        border: 1px solid #dddddd;
+        border-radius: 14px;
+        background: #ffffff;
+      }
+
+      .form-card {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        padding: 20px;
       }
 
       label {
         display: grid;
-        gap: 6px;
-        font-size: 13px;
+        gap: 7px;
+        color: #4e4e4e;
+        font-size: 12px;
         font-weight: 700;
-      }
-
-      input,
-      button {
-        min-height: 42px;
-        border-radius: 8px;
-        font: inherit;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
       }
 
       input {
-        width: 130px;
-        border: 1px solid #b8b8b8;
-        padding: 8px 10px;
+        width: 100%;
+        height: 44px;
+        border: 1px solid #bdbdbd;
+        border-radius: 8px;
+        padding: 0 12px;
         background: #ffffff;
+        color: #1f1f1f;
+        font: 15px Arial, Helvetica, sans-serif;
+      }
+
+      input:focus {
+        border-color: #ffb2b2;
+        outline: 3px solid rgba(255, 178, 178, 0.25);
+      }
+
+      .variants {
+        display: grid;
+        gap: 22px;
+        margin-top: 22px;
+      }
+
+      .variant-card {
+        overflow: hidden;
+      }
+
+      .variant-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid #e6e6e6;
+        background: #fafafa;
+      }
+
+      .variant-title {
+        display: grid;
+        gap: 2px;
+      }
+
+      .variant-title strong {
+        font-size: 14px;
+      }
+
+      .variant-title span {
+        color: #737373;
+        font-size: 12px;
       }
 
       button {
+        min-height: 40px;
         border: 0;
-        padding: 9px 16px;
-        background: #171717;
+        border-radius: 8px;
+        padding: 9px 15px;
+        background: #1f1f1f;
         color: #ffffff;
-        font-weight: 700;
+        font: 700 13px Arial, Helvetica, sans-serif;
         cursor: pointer;
       }
 
       button:hover {
-        background: #333333;
+        background: #383838;
       }
 
-      .status {
-        min-height: 20px;
-        margin: 10px 0 18px;
-        color: #454545;
-        font-size: 14px;
-      }
-
-      .preview {
+      .preview-shell {
         overflow-x: auto;
-        padding: 24px;
-        border: 1px solid #dddddd;
-        border-radius: 12px;
+        padding: 30px 24px;
         background: #ffffff;
       }
 
+      .status {
+        min-height: 19px;
+        margin: 10px 16px 14px;
+        color: #555555;
+        font-size: 12px;
+      }
+
       .instructions {
-        max-width: 760px;
-        margin-top: 20px;
+        margin-top: 26px;
+        padding: 18px 20px;
+        border-left: 4px solid #ffb2b2;
+        background: #ffffff;
         color: #555555;
         font-size: 14px;
-        line-height: 1.5;
+        line-height: 1.55;
+      }
+
+      .instructions strong {
+        color: #1f1f1f;
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 24px 12px 44px;
+        }
+
+        .form-card {
+          grid-template-columns: 1fr;
+        }
+
+        .preview-shell {
+          padding: 24px 16px;
+        }
       }
     </style>
   </head>
   <body>
     <main>
-      <div class="controls">
-        <label for="signature-width">
-          Largura da assinatura (px)
-          <input id="signature-width" type="number" min="320" max="1200" step="10" value="760">
-        </label>
-        <button id="copy-signature" type="button">Copiar assinatura</button>
-      </div>
-
-      <p id="status" class="status" role="status" aria-live="polite"></p>
-
-      <div class="preview">
-        <div id="signature">
-          <table
-            id="signature-table"
-            role="presentation"
-            width="760"
-            border="0"
-            cellpadding="0"
-            cellspacing="0"
-            style="width:760px;border-collapse:collapse;border-spacing:0;mso-table-lspace:0pt;mso-table-rspace:0pt;"
-          >
-            <tr>
-              <td style="padding:0;font-size:0;line-height:0;">
-                <img
-                  src="assets/canja-main.png"
-                  width="760"
-                  alt=""
-                  style="display:block;width:760px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;"
-                >
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:0;font-size:0;line-height:0;">
-                <img
-                  src="assets/canja-awards.png"
-                  width="760"
-                  alt=""
-                  style="display:block;width:760px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;"
-                >
-              </td>
-            </tr>
-          </table>
-        </div>
-      </div>
-
-      <p class="instructions">
-        Depois de publicar esta pasta no GitHub Pages, abra a página publicada,
-        escolha a largura, clique em “Copiar assinatura” e cole no editor de
-        assinatura do Gmail. As duas imagens serão copiadas como URLs públicas.
+      <h1>CANJA Email Signature</h1>
+      <p class="intro">
+        Preencha seus dados, escolha a versão e copie. O resultado contém apenas
+        texto editável, uma tabela simples e duas imagens públicas.
       </p>
+
+      <section class="form-card" aria-label="Dados da assinatura">
+        <label for="person-name">
+          Nome
+          <input id="person-name" type="text" value="ALOIZIO LOWS" autocomplete="name">
+        </label>
+
+        <label for="pronouns">
+          Pronomes
+          <input id="pronouns" type="text" value="THEY / THEM">
+        </label>
+
+        <label for="job-title">
+          Cargo
+          <input id="job-title" type="text" value="MUSIC PRODUCER" autocomplete="organization-title">
+        </label>
+
+        <label for="phone-number">
+          Telefone
+          <input id="phone-number" type="text" value="+55 11 98199-1741" autocomplete="tel">
+        </label>
+      </section>
+
+      <section class="variants" aria-label="Modelos de assinatura">
+        <article class="variant-card">
+          <div class="variant-header">
+            <div class="variant-title">
+              <strong>Sem pronomes</strong>
+              <span id="count-without-pronouns"></span>
+            </div>
+            <button type="button" data-copy="without-pronouns">Copiar assinatura</button>
+          </div>
+          <div class="preview-shell">
+            <div id="preview-without-pronouns"></div>
+          </div>
+          <p id="status-without-pronouns" class="status" role="status" aria-live="polite"></p>
+        </article>
+
+        <article class="variant-card">
+          <div class="variant-header">
+            <div class="variant-title">
+              <strong>Com pronomes</strong>
+              <span id="count-with-pronouns"></span>
+            </div>
+            <button type="button" data-copy="with-pronouns">Copiar assinatura</button>
+          </div>
+          <div class="preview-shell">
+            <div id="preview-with-pronouns"></div>
+          </div>
+          <p id="status-with-pronouns" class="status" role="status" aria-live="polite"></p>
+        </article>
+      </section>
+
+      <div class="instructions">
+        <strong>No Gmail:</strong> crie uma assinatura nova, cole com Cmd+V e
+        salve. Se quiser, nome, pronomes, cargo e telefone ainda podem ser
+        alterados diretamente no editor do Gmail. Não é necessário passar pelo
+        Google Docs.
+      </div>
     </main>
 
     <script>
-      const widthInput = document.querySelector("#signature-width");
-      const signatureTable = document.querySelector("#signature-table");
-      const copyButton = document.querySelector("#copy-signature");
-      const status = document.querySelector("#status");
+      const fields = {
+        name: document.querySelector("#person-name"),
+        pronouns: document.querySelector("#pronouns"),
+        job: document.querySelector("#job-title"),
+        phone: document.querySelector("#phone-number")
+      };
 
-      function normalizedWidth() {
-        const requested = Number.parseInt(widthInput.value, 10) || 760;
-        return Math.min(1200, Math.max(320, requested));
+      const previews = {
+        "without-pronouns": document.querySelector("#preview-without-pronouns"),
+        "with-pronouns": document.querySelector("#preview-with-pronouns")
+      };
+
+      const counts = {
+        "without-pronouns": document.querySelector("#count-without-pronouns"),
+        "with-pronouns": document.querySelector("#count-with-pronouns")
+      };
+
+      const statuses = {
+        "without-pronouns": document.querySelector("#status-without-pronouns"),
+        "with-pronouns": document.querySelector("#status-with-pronouns")
+      };
+
+      const mainImageUrl = new URL("assets/canja-main.png", window.location.href).href;
+      const awardsImageUrl = new URL("assets/canja-awards.png", window.location.href).href;
+
+      function escapeHtml(value) {
+        return value
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
       }
 
-      function applyWidth() {
-        const width = normalizedWidth();
-        widthInput.value = width;
-        signatureTable.setAttribute("width", String(width));
-        signatureTable.style.width = `${width}px`;
-
-        signatureTable.querySelectorAll("img").forEach((image) => {
-          image.setAttribute("width", String(width));
-          image.style.width = `${width}px`;
-        });
+      function clean(value) {
+        return escapeHtml(value.trim().toUpperCase());
       }
 
-      function copyWithSelection() {
+      function buildSignatureHtml(withPronouns) {
+        const name = clean(fields.name.value);
+        const pronouns = clean(fields.pronouns.value);
+        const job = clean(fields.job.value);
+        const phone = escapeHtml(fields.phone.value.trim());
+        const rowHeight = withPronouns ? 97 : 81;
+        const pronounLine = withPronouns
+          ? `<div style="color:#ffb2b2;font-size:10px;line-height:13px">${pronouns}</div>`
+          : "";
+
+        return `<table role="presentation" width="533" cellpadding="0" cellspacing="0" border="0" style="width:533px;border-collapse:collapse;border-spacing:0"><tbody><tr height="${rowHeight}" style="height:${rowHeight}px"><td width="220" valign="top" style="width:220px;padding:0;font-family:Arial,Helvetica,sans-serif"><div style="color:#ffb2b2;font-size:19px;line-height:21px;font-weight:700;white-space:nowrap">${name}</div>${pronounLine}<div style="color:#828282;font-size:10px;line-height:13px;white-space:nowrap">${job}</div><div style="color:#ffb2b2;font-size:10px;line-height:13px;font-weight:700;white-space:nowrap">${phone}</div></td><td width="313" valign="top" style="width:313px;padding:0 0 0 8px;font-size:0;line-height:0"><img src="${mainImageUrl}" width="241" alt="" style="display:block;width:241px;height:auto;border:0;outline:none;text-decoration:none"></td></tr><tr><td colspan="2" style="padding:9px 0 0 8px;font-size:0;line-height:0"><img src="${awardsImageUrl}" width="453" alt="" style="display:block;width:453px;height:auto;border:0;outline:none;text-decoration:none"></td></tr></tbody></table>`;
+      }
+
+      function render() {
+        const withoutPronouns = buildSignatureHtml(false);
+        const withPronouns = buildSignatureHtml(true);
+
+        previews["without-pronouns"].innerHTML = withoutPronouns;
+        previews["with-pronouns"].innerHTML = withPronouns;
+        counts["without-pronouns"].textContent = `${withoutPronouns.length.toLocaleString("pt-BR")} caracteres de 10.000`;
+        counts["with-pronouns"].textContent = `${withPronouns.length.toLocaleString("pt-BR")} caracteres de 10.000`;
+      }
+
+      function fallbackCopy(html) {
+        const container = document.createElement("div");
+        container.contentEditable = "true";
+        container.style.position = "fixed";
+        container.style.left = "-10000px";
+        container.innerHTML = html;
+        document.body.appendChild(container);
+
         const range = document.createRange();
-        range.selectNode(signatureTable);
+        range.selectNodeContents(container);
         const selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
         const copied = document.execCommand("copy");
         selection.removeAllRanges();
+        container.remove();
         return copied;
       }
 
-      async function copySignature() {
-        applyWidth();
+      async function copySignature(variant) {
+        const withPronouns = variant === "with-pronouns";
+        const html = buildSignatureHtml(withPronouns);
+        const plainLines = [fields.name.value];
 
-        const clone = signatureTable.cloneNode(true);
-        clone.querySelectorAll("img").forEach((image) => {
-          image.setAttribute("src", new URL(image.getAttribute("src"), window.location.href).href);
-        });
+        if (withPronouns) {
+          plainLines.push(fields.pronouns.value);
+        }
+
+        plainLines.push(fields.job.value, fields.phone.value);
 
         try {
           if (!window.ClipboardItem || !navigator.clipboard?.write) {
             throw new Error("ClipboardItem indisponível");
           }
 
-          const html = clone.outerHTML;
           const item = new ClipboardItem({
             "text/html": new Blob([html], { type: "text/html" }),
-            "text/plain": new Blob(["Assinatura CANJA"], { type: "text/plain" })
+            "text/plain": new Blob([plainLines.join("\n")], { type: "text/plain" })
           });
 
           await navigator.clipboard.write([item]);
-          status.textContent = "Assinatura copiada. Agora cole no Gmail com Cmd+V.";
+          statuses[variant].textContent = "Assinatura copiada. Cole em uma assinatura nova no Gmail.";
         } catch (error) {
-          const copied = copyWithSelection();
-          status.textContent = copied
-            ? "Assinatura copiada. Agora cole no Gmail com Cmd+V."
-            : "Selecione visualmente a assinatura, copie com Cmd+C e cole no Gmail.";
+          const copied = fallbackCopy(html);
+          statuses[variant].textContent = copied
+            ? "Assinatura copiada. Cole em uma assinatura nova no Gmail."
+            : "Selecione a assinatura na área branca e copie com Cmd+C.";
         }
       }
 
-      widthInput.addEventListener("input", applyWidth);
-      widthInput.addEventListener("change", applyWidth);
-      copyButton.addEventListener("click", copySignature);
-      applyWidth();
+      Object.values(fields).forEach((field) => {
+        field.addEventListener("input", render);
+      });
+
+      document.querySelectorAll("[data-copy]").forEach((button) => {
+        button.addEventListener("click", () => copySignature(button.dataset.copy));
+      });
+
+      render();
     </script>
   </body>
 </html>
