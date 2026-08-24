@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Assinatura de e-mail — CANJA</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f4f4f4;
+        color: #171717;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 32px 20px;
+      }
+
+      main {
+        width: min(100%, 1120px);
+        margin: 0 auto;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      input,
+      button {
+        min-height: 42px;
+        border-radius: 8px;
+        font: inherit;
+      }
+
+      input {
+        width: 130px;
+        border: 1px solid #b8b8b8;
+        padding: 8px 10px;
+        background: #ffffff;
+      }
+
+      button {
+        border: 0;
+        padding: 9px 16px;
+        background: #171717;
+        color: #ffffff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #333333;
+      }
+
+      .status {
+        min-height: 20px;
+        margin: 10px 0 18px;
+        color: #454545;
+        font-size: 14px;
+      }
+
+      .preview {
+        overflow-x: auto;
+        padding: 24px;
+        border: 1px solid #dddddd;
+        border-radius: 12px;
+        background: #ffffff;
+      }
+
+      .instructions {
+        max-width: 760px;
+        margin-top: 20px;
+        color: #555555;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="controls">
+        <label for="signature-width">
+          Largura da assinatura (px)
+          <input id="signature-width" type="number" min="320" max="1200" step="10" value="760">
+        </label>
+        <button id="copy-signature" type="button">Copiar assinatura</button>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <div class="preview">
+        <div id="signature">
+          <table
+            id="signature-table"
+            role="presentation"
+            width="760"
+            border="0"
+            cellpadding="0"
+            cellspacing="0"
+            style="width:760px;border-collapse:collapse;border-spacing:0;mso-table-lspace:0pt;mso-table-rspace:0pt;"
+          >
+            <tr>
+              <td style="padding:0;font-size:0;line-height:0;">
+                <img
+                  src="assets/canja-main.png"
+                  width="760"
+                  alt=""
+                  style="display:block;width:760px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;"
+                >
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0;font-size:0;line-height:0;">
+                <img
+                  src="assets/canja-awards.png"
+                  width="760"
+                  alt=""
+                  style="display:block;width:760px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;"
+                >
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <p class="instructions">
+        Depois de publicar esta pasta no GitHub Pages, abra a página publicada,
+        escolha a largura, clique em “Copiar assinatura” e cole no editor de
+        assinatura do Gmail. As duas imagens serão copiadas como URLs públicas.
+      </p>
+    </main>
+
+    <script>
+      const widthInput = document.querySelector("#signature-width");
+      const signatureTable = document.querySelector("#signature-table");
+      const copyButton = document.querySelector("#copy-signature");
+      const status = document.querySelector("#status");
+
+      function normalizedWidth() {
+        const requested = Number.parseInt(widthInput.value, 10) || 760;
+        return Math.min(1200, Math.max(320, requested));
+      }
+
+      function applyWidth() {
+        const width = normalizedWidth();
+        widthInput.value = width;
+        signatureTable.setAttribute("width", String(width));
+        signatureTable.style.width = `${width}px`;
+
+        signatureTable.querySelectorAll("img").forEach((image) => {
+          image.setAttribute("width", String(width));
+          image.style.width = `${width}px`;
+        });
+      }
+
+      function copyWithSelection() {
+        const range = document.createRange();
+        range.selectNode(signatureTable);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        const copied = document.execCommand("copy");
+        selection.removeAllRanges();
+        return copied;
+      }
+
+      async function copySignature() {
+        applyWidth();
+
+        const clone = signatureTable.cloneNode(true);
+        clone.querySelectorAll("img").forEach((image) => {
+          image.setAttribute("src", new URL(image.getAttribute("src"), window.location.href).href);
+        });
+
+        try {
+          if (!window.ClipboardItem || !navigator.clipboard?.write) {
+            throw new Error("ClipboardItem indisponível");
+          }
+
+          const html = clone.outerHTML;
+          const item = new ClipboardItem({
+            "text/html": new Blob([html], { type: "text/html" }),
+            "text/plain": new Blob(["Assinatura CANJA"], { type: "text/plain" })
+          });
+
+          await navigator.clipboard.write([item]);
+          status.textContent = "Assinatura copiada. Agora cole no Gmail com Cmd+V.";
+        } catch (error) {
+          const copied = copyWithSelection();
+          status.textContent = copied
+            ? "Assinatura copiada. Agora cole no Gmail com Cmd+V."
+            : "Selecione visualmente a assinatura, copie com Cmd+C e cole no Gmail.";
+        }
+      }
+
+      widthInput.addEventListener("input", applyWidth);
+      widthInput.addEventListener("change", applyWidth);
+      copyButton.addEventListener("click", copySignature);
+      applyWidth();
+    </script>
+  </body>
+</html>
